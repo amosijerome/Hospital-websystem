@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue Management System</title>
+    <link rel="stylesheet" href="css/queue-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-hospital"></i> Hospital Queue Management System</h1>
+            <div class="header-info">
+                <div class="current-time" id="currentTime"></div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    System Online
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Patient Registration Section -->
+            <div class="registration-section">
+                <h2><i class="fas fa-user-plus"></i> Patient Registration</h2>
+                <form id="patientForm">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name:</label>
+                        <input type="text" id="patientName" required placeholder="Enter patient name">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientPhone">Phone Number:</label>
+                        <input type="tel" id="patientPhone" required placeholder="Enter phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department:</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Emergency">🚨 Emergency</option>
+                            <option value="General">🏥 General Medicine</option>
+                            <option value="Cardiology">❤️ Cardiology</option>
+                            <option value="Orthopedics">🦴 Orthopedics</option>
+                            <option value="Pediatrics">👶 Pediatrics</option>
+                            <option value="Neurology">🧠 Neurology</option>
+                            <option value="Dermatology">🩺 Dermatology</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Priority:</label>
+                        <select id="priority" required>
+                            <option value="Normal">Normal</option>
+                            <option value="High">High Priority</option>
+                            <option value="Emergency">🚨 Emergency</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-add-patient">
+                        <i class="fas fa-plus"></i> Add to Queue
+                    </button>
+                </form>
+                
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button onclick="window.hospitalQueue.exportQueueData()" class="btn-action">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button onclick="window.hospitalQueue.resetDailyStats()" class="btn-action">
+                            <i class="fas fa-refresh"></i> Reset Daily Stats
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Display Section -->
+            <div class="queue-section">
+                <h2><i class="fas fa-list"></i> Current Queue</h2>
+                
+                <div class="queue-stats">
+                    <div class="stat">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-content">
+                            <span class="stat-number" id="totalPatients">0</span>
+                            <span class="stat-label">Total Patients</span>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <div class="stat-content">
+                            <span class="stat-number" id="avgWaitTime">0</span>
+                            <span class="stat-label">Avg Wait (min)</span>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="stat-content">
+                            <span class="stat-number" id="servedToday">0</span>
+                            <span class="stat-label">Served Today</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="queue-controls">
+                    <button id="callNext" class="btn-primary">
+                        <i class="fas fa-arrow-right"></i> Call Next Patient
+                    </button>
+                    <button id="clearQueue" class="btn-danger">
+                        <i class="fas fa-trash"></i> Clear Queue
+                    </button>
+                </div>
+
+                <div class="queue-list" id="queueList">
+                    <!-- Queue items will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Patient Display -->
+        <div class="current-patient" id="currentPatient" style="display: none;">
+            <h3><i class="fas fa-user-md"></i> Now Serving</h3>
+            <div class="patient-info">
+                <span class="patient-number"></span>
+                <span class="patient-name"></span>
+                <span class="patient-department"></span>
+            </div>
+            <button id="completeService" class="btn-success">
+                <i class="fas fa-check"></i> Complete Service
+            </button>
+        </div>
+
+        <!-- Help Panel -->
+        <div class="help-panel">
+            <button class="help-toggle" onclick="toggleHelp()">
+                <i class="fas fa-question-circle"></i>
+            </button>
+            <div class="help-content" id="helpContent" style="display: none;">
+                <h4>Keyboard Shortcuts</h4>
+                <ul>
+                    <li><kbd>N</kbd> - Focus on patient name</li>
+                    <li><kbd>Ctrl+C</kbd> - Call next patient</li>
+                    <li><kbd>Ctrl+Enter</kbd> - Complete service</li>
+                    <li><kbd>Ctrl+E</kbd> - Export data</li>
+                </ul>
+                <h4>Priority System</h4>
+                <ul>
+                    <li><span class="priority-emergency">Emergency</span> - Immediate attention</li>
+                    <li><span class="priority-high">High</span> - Urgent care needed</li>
+                    <li><span class="priority-normal">Normal</span> - Standard care</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/enhanced-queue.js"></script>
+    <script>
+        function toggleHelp() {
+            const helpContent = document.getElementById('helpContent');
+            helpContent.style.display = helpContent.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
